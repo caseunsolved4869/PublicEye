@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   FileText, Sparkles, Upload, ShieldCheck, CheckCircle2, Copy, ArrowLeft, ArrowRight,
-  Lock, MapPin, Bot, X, Image as ImageIcon
+  Lock, Bot, X, Image as ImageIcon
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -16,6 +16,8 @@ import { Progress } from '@/components/ui/progress';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { toast } from 'sonner';
 import Navbar from '@/components/Navbar';
+import LocationPicker from '@/components/LocationPicker';
+import DuplicateAlert from '@/components/DuplicateAlert';
 import { useApp } from '@/contexts/AppContext';
 import { generateTrackingId, generateBlockchainHash, categoryLabels, type ComplaintCategory } from '@/data/mockData';
 
@@ -50,8 +52,25 @@ const ComplaintWizard = () => {
   const [aiConfidence, setAiConfidence] = useState<number | null>(null);
   const [files, setFiles] = useState<{ name: string; progress: number }[]>([]);
   const [whistleblower, setWhistleblower] = useState(false);
+  const [pinLocation, setPinLocation] = useState<{ lat: number; lng: number } | null>(null);
+  const [duplicateKeyword, setDuplicateKeyword] = useState('');
+  const [showDuplicate, setShowDuplicate] = useState(false);
 
   const maxDesc = 2000;
+
+  const duplicateKeywords = ['pothole', 'water leak', 'sewage', 'garbage', 'power outage', 'flooding', 'streetlight'];
+
+  const handleTitleChange = (value: string) => {
+    setTitle(value);
+    const lower = value.toLowerCase();
+    const found = duplicateKeywords.find(kw => lower.includes(kw));
+    if (found) {
+      setDuplicateKeyword(found);
+      setShowDuplicate(true);
+    } else {
+      setShowDuplicate(false);
+    }
+  };
 
   const goNext = () => { setDirection(1); setStep(s => Math.min(s + 1, 3)); };
   const goBack = () => { setDirection(-1); setStep(s => Math.max(s - 1, 0)); };
@@ -109,7 +128,7 @@ const ComplaintWizard = () => {
         blockchainHash: bh,
         department: categoryLabels[(category || 'sanitation') as ComplaintCategory],
         isAnonymous: whistleblower,
-        location: 'User Submitted Location',
+        location: pinLocation ? `${pinLocation.lat.toFixed(4)}, ${pinLocation.lng.toFixed(4)}` : 'User Submitted Location',
         ledgerVerified: true,
         timeline: [
           {
@@ -223,7 +242,8 @@ const ComplaintWizard = () => {
                   <div className="space-y-4">
                     <div>
                       <label className="text-sm font-medium text-foreground mb-1.5 block">Title</label>
-                      <Input placeholder="Brief title of the issue" value={title} onChange={e => setTitle(e.target.value)} />
+                      <Input placeholder="Brief title of the issue" value={title} onChange={e => handleTitleChange(e.target.value)} />
+                      <DuplicateAlert visible={showDuplicate} keyword={duplicateKeyword} />
                     </div>
                     <div>
                       <label className="text-sm font-medium text-foreground mb-1.5 block">Description</label>
@@ -313,13 +333,15 @@ const ComplaintWizard = () => {
                     </div>
                   )}
 
-                  {/* Mock map */}
-                  <div className="border border-border rounded-xl h-48 bg-muted flex items-center justify-center">
-                    <div className="text-center">
-                      <MapPin className="w-8 h-8 text-primary mx-auto mb-2" />
-                      <p className="text-sm font-medium text-foreground">Drop Pin on Map</p>
-                      <p className="text-xs text-muted-foreground">Interactive map placeholder</p>
-                    </div>
+                  {/* Interactive Map */}
+                  <div>
+                    <p className="text-sm font-medium text-foreground mb-1.5">Pin Location on Map</p>
+                    <LocationPicker onLocationSelect={(lat, lng) => setPinLocation({ lat, lng })} />
+                    {pinLocation && (
+                      <p className="text-xs text-muted-foreground mt-1.5">
+                        Selected: {pinLocation.lat.toFixed(4)}, {pinLocation.lng.toFixed(4)}
+                      </p>
+                    )}
                   </div>
                 </div>
               )}

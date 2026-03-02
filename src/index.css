@@ -138,3 +138,47 @@
 .animate-glow {
   animation: glow-pulse 3s ease-in-out infinite;
 }
+
+/* Accessibility: High Contrast Mode */
+.a11y-high-contrast {
+  --background: 0 0% 5%;
+  --foreground: 0 0% 98%;
+  --card: 0 0% 8%;
+  --card-foreground: 0 0% 98%;
+  --popover: 0 0% 8%;
+  --popover-foreground: 0 0% 98%;
+  --muted: 0 0% 15%;
+  --muted-foreground: 0 0% 75%;
+  --border: 0 0% 25%;
+  --input: 0 0% 25%;
+}
+
+.a11y-high-contrast * {
+  font-weight: 500;
+}
+
+.a11y-high-contrast h1,
+.a11y-high-contrast h2,
+.a11y-high-contrast h3,
+.a11y-high-contrast h4 {
+  font-weight: 800;
+}
+
+/* Accessibility: Large Text Mode */
+.a11y-large-text {
+  font-size: 118%;
+}
+
+.a11y-large-text h1 {
+  font-size: 2.5rem;
+}
+
+.a11y-large-text h2 {
+  font-size: 1.75rem;
+}
+
+.a11y-large-text p,
+.a11y-large-text span,
+.a11y-large-text label {
+  font-size: 1.05rem;
+}
